@@ -1,0 +1,64 @@
+name: ring-repro
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  native:
+    name: macos arm64 target-cpu=native
+    runs-on: macos-14
+    env:
+      RUSTFLAGS: "-C target-cpu=native"
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install Rust
+        run: rustup toolchain install stable --profile minimal --no-self-update
+      - name: Select Rust
+        run: rustup default stable
+      - name: Environment
+        run: |
+          rustc -Vv
+          cargo -V
+          echo "RUSTFLAGS=${RUSTFLAGS}"
+          sysctl -n machdep.cpu.brand_string || true
+      - name: Build
+        run: cargo build -vv
+
+  apple-m1:
+    name: macos arm64 target-cpu=apple-m1
+    runs-on: macos-14
+    env:
+      RUSTFLAGS: "-C target-cpu=apple-m1"
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install Rust
+        run: rustup toolchain install stable --profile minimal --no-self-update
+      - name: Select Rust
+        run: rustup default stable
+      - name: Environment
+        run: |
+          rustc -Vv
+          cargo -V
+          echo "RUSTFLAGS=${RUSTFLAGS}"
+          sysctl -n machdep.cpu.brand_string || true
+      - name: Build
+        run: cargo build -vv
+
+  portable:
+    name: macos arm64 portable
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install Rust
+        run: rustup toolchain install stable --profile minimal --no-self-update
+      - name: Select Rust
+        run: rustup default stable
+      - name: Environment
+        run: |
+          rustc -Vv
+          cargo -V
+          sysctl -n machdep.cpu.brand_string || true
+      - name: Build
+        run: cargo build -vv
